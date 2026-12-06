@@ -64,12 +64,32 @@ label.ck input{width:20px;height:20px}
 <body>
 <div id="root"><div id="boot">در حال آماده‌سازی…</div></div>
 <script type="module">
-const LIBS=['https://esm.sh/nostr-tools@2.7.2','https://cdn.jsdelivr.net/npm/nostr-tools@2.7.2/+esm'];
 const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net'];
 const DAY=86400;
-let NT=null;
-for(const u of LIBS){try{NT=await import(u);if(NT.nip59&&NT.nip19)break;NT=null}catch(e){NT=null}}
-if(!NT){document.getElementById('boot').textContent='بارگذاری کتابخانه‌ی رمزنگاری ممکن نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.';throw new Error('lib')}
+let NT=null;const errs=[];
+const V='nostr-tools@2.7.2';
+const CANDS=[
+ ['esm.sh',p=>'https://esm.sh/'+V+p],
+ ['unpkg',p=>'https://unpkg.com/'+V+'/lib/esm'+p+'.js?module'],
+ ['jsdelivr',p=>'https://cdn.jsdelivr.net/npm/'+V+'/lib/esm'+p+'.js/+esm']
+];
+for(const [n,f] of CANDS){
+  try{
+    const [a,b,d]=await Promise.all(['/pure','/nip19','/nip59'].map(p=>import(f(p))));
+    if(typeof a.getPublicKey==='function'&&typeof b.decode==='function'&&typeof d.wrapEvent==='function'){NT={...a,nip19:b,nip59:d};break}
+    errs.push(n+': نسخه‌ی ناسازگار');
+  }catch(e){errs.push(n+': '+String(e&&e.message||e).slice(0,80))}
+}
+if(!NT){
+  try{const r=await import('https://esm.sh/'+V);if(r.nip59&&r.nip19)NT=r;else errs.push('esm.sh/root: ناقص')}catch(e){errs.push('esm.sh/root: '+String(e&&e.message||e).slice(0,80))}
+}
+if(!NT){
+  const b=document.getElementById('boot');
+  b.replaceChildren();
+  const p=document.createElement('div');p.textContent='بارگذاری کتابخانه‌ی رمزنگاری ممکن نشد. جزئیات خطا:';
+  const q=document.createElement('pre');q.style.cssText='direction:ltr;text-align:left;white-space:pre-wrap;font-size:12px;margin-top:12px';q.textContent=errs.join('\n');
+  b.append(p,q);throw new Error('lib');
+}
 const {nip59,nip19,generateSecretKey,getPublicKey}=NT;
 
 const toHex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -315,4 +335,5 @@ if(location.hash.startsWith('#add=')){const pk=location.hash.slice(5);history.re
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const [u,w] of Object.entries(socks))if(w.readyState>1)connect(u)});
 </script>
 </body>
-</html>
+  </html>
+  
