@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17212b">
+<title>ChatABZ</title>
+<style>
+:root{--bg:#dfe7ee;--bar:#fff;--ink:#16202a;--sub:#6b7b8a;--in:#fff;--out:#2e7dd1;--line:#d3dce4;--acc:#2e7dd1;--field:#f1f4f7;--red:#d6453d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1621;--bar:#17212b;--ink:#e8eef4;--sub:#7f93a6;--in:#182533;--out:#2b5f9e;--line:#223244;--acc:#5eaaf0;--field:#0e1621}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Vazirmatn,"Segoe UI",Tahoma,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+#root{height:100%;display:flex;flex-direction:column}
+.bar{background:var(--bar);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;min-height:56px}
+.bar .t{flex:1;min-width:0}
+.bar b{display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar small{display:block;color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px}
+.ib:active{background:var(--field)}
+.av{width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.bar .av{width:38px;height:38px;font-size:14px}
+#list{flex:1;overflow-y:auto}
+.row{display:flex;gap:12px;padding:10px 14px;align-items:center;cursor:pointer}
+.row:active{background:var(--field)}
+.row .b{flex:1;min-width:0;border-bottom:1px solid var(--line);padding-bottom:8px}
+.row .l1,.row .l2{display:flex;justify-content:space-between;gap:8px}
+.row .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:12px;color:var(--sub);flex:none}
+.row .p{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{background:var(--acc);color:#fff;border-radius:11px;min-width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
+.empty{margin:auto;padding:30px;color:var(--sub);text-align:center}
+#msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:3px;direction:ltr}
+.m{max-width:82%;padding:6px 11px 5px;border-radius:16px;background:var(--in);overflow-wrap:anywhere;direction:rtl;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.m.me{align-self:flex-end;background:var(--out);color:#fff;border-bottom-right-radius:5px}
+.m.th{align-self:flex-start;border-bottom-left-radius:5px}
+.m.first{margin-top:7px}
+.who{font-size:13px;font-weight:700}
+.txt{white-space:pre-wrap}
+.tt{font-size:11px;opacity:.65;direction:ltr;text-align:left}
+form{display:flex;gap:8px;align-items:flex-end;padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--bar);border-top:1px solid var(--line)}
+textarea{resize:none;max-height:120px;height:44px;border-radius:22px;padding:10px 16px}
+.send{flex:none;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center}
+.send svg{width:22px;height:22px;transform:scaleX(-1)}
+.fab{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet>div{background:var(--bar);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));max-height:85%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.sheet h3{margin:0 0 2px;font-size:18px}
+.btn{background:var(--acc);color:#fff;border-radius:12px;padding:11px;font-weight:600;text-align:center}
+.btn.g{background:var(--field);color:var(--ink)}
+.btn.r{background:var(--red)}
+.note{font-size:13px;color:var(--sub)}
+.kv{font-family:ui-monospace,Menlo,monospace;font-size:12px;direction:ltr;word-break:break-all;background:var(--field);border-radius:10px;padding:8px 10px;user-select:all}
+label.ck{display:flex;gap:10px;align-items:center;padding:6px 2px}
+label.ck input{width:20px;height:20px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:9}
+#boot{height:100%;display:flex;align-items:center;justify-content:center;color:var(--sub);padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="root"><div id="boot">در حال آماده‌سازی…</div></div>
+<script type="module">
+const LIBS=['https://esm.sh/nostr-tools@2.7.2','https://cdn.jsdelivr.net/npm/nostr-tools@2.7.2/+esm'];
+const RELAYS=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net'];
+const DAY=86400;
+let NT=null;
+for(const u of LIBS){try{NT=await import(u);if(NT.nip59&&NT.nip19)break;NT=null}catch(e){NT=null}}
+if(!NT){document.getElementById('boot').textContent='بارگذاری کتابخانه‌ی رمزنگاری ممکن نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.';throw new Error('lib')}
+const {nip59,nip19,generateSecretKey,getPublicKey}=NT;
+
+const toHex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const fromHex=s=>Uint8Array.from(s.match(/../g).map(x=>parseInt(x,16)));
+const now=()=>Math.floor(Date.now()/1000);
+
+let D;try{D=JSON.parse(localStorage.getItem('abz2'))}catch(e){}
+if(!D||!D.sk){D={sk:toHex(generateSecretKey()),contacts:{},groups:{},msgs:{},unread:{},seen:{},last:0,boot:now()}}
+const SK=fromHex(D.sk),ME=getPublicKey(SK);
+const save=()=>{try{localStorage.setItem('abz2',JSON.stringify(D))}catch(e){}};
+save();
+
+const $=(s)=>document.querySelector(s);
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='class')e.className=a[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k])}c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(x)});return e};
+const toast=m=>{const t=h('div',{id:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),2200)};
+const npubOf=pk=>nip19.npubEncode(pk);
+const short=pk=>{const n=npubOf(pk);return n.slice(0,9)+'…'+n.slice(-4)};
+const nameOf=pk=>pk===ME?'من':(D.contacts[pk]||short(pk));
+const COL=['#d9534f','#e08a1e','#3c9d52','#2f8fb5','#7b5fc9','#c2418a','#14938a'];
+const colOf=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return COL[x%COL.length]};
+const hm=ts=>{try{return new Date(ts*1000).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('کپی شد')}catch(e){toast('کپی نشد؛ متن را نگه دارید و کپی کنید')}};
+function parsePk(s){s=(s||'').trim();try{if(/^[0-9a-f]{64}$/i.test(s))return s.toLowerCase();const d=nip19.decode(s);if(d.type==='npub')return d.data;if(d.type==='nprofile')return d.data.pubkey}catch(e){}return null}
+
+/* ---------- relays ---------- */
+const socks={};let outbox=[];
+const up=()=>Object.values(socks).filter(w=>w.readyState===1).length;
+function connect(url,delay=1000){
+  let ws;try{ws=new WebSocket(url)}catch(e){return}
+  socks[url]=ws;
+  ws.onopen=()=>{
+    ws.send(JSON.stringify(['REQ','abz',{kinds:[1059],'#p':[ME],since:Math.max(0,(D.last||D.boot)-3*DAY)}]));
+    outbox.forEach(ev=>ws.send(JSON.stringify(['EVENT',ev])));
+    status();
+  };
+  ws.onmessage=m=>{let a;try{a=JSON.parse(m.data)}catch(e){return}if(a[0]==='EVENT'&&a[2])incoming(a[2])};
+  ws.onclose=()=>{status();setTimeout(()=>connect(url,Math.min(delay*2,30000)),delay)};
+  ws.onerror=()=>{try{ws.close()}catch(e){}};
+}
+function publish(ev){
+  outbox.push(ev);if(outbox.length>40)outbox.shift();
+  for(const w of Object.values(socks))if(w.readyState===1)w.send(JSON.stringify(['EVENT',ev]));
+}
+RELAYS.forEach(u=>connect(u));
+setInterval(()=>{for(const w of Object.values(socks))if(w.readyState===1)try{w.send(JSON.stringify(['REQ','abz',{kinds:[1059],'#p':[ME],since:Math.max(0,now()-3*DAY-600)}]))}catch(e){}},90000);
+
+/* ---------- messages ---------- */
+let view={name:'list'};
+function addMsg(conv,m){
+  const a=D.msgs[conv]||(D.msgs[conv]=[]);
+  if(a.some(x=>x.id===m.id))return false;
+  a.push(m);a.sort((x,y)=>x.at-y.at);
+  if(a.length>300)a.splice(0,a.length-300);
+  return true;
+}
+function incoming(wrap){
+  if(!wrap||wrap.kind!==1059||D.seen[wrap.id])return;
+  D.seen[wrap.id]=1;
+  if(Object.keys(D.seen).length>5000){const k=Object.keys(D.seen).slice(-2000);D.seen=Object.fromEntries(k.map(x=>[x,1]))}
+  let r;try{r=nip59.unwrapEvent(wrap,SK)}catch(e){return}
+  if(!r||r.kind!==14||typeof r.content!=='string')return;
+  const tag=n=>(r.tags.find(t=>t[0]===n)||[])[1];
+  const ps=r.tags.filter(t=>t[0]==='p').map(t=>t[1]);
+  const gid=tag('g');let conv;
+  if(gid){
+    let g=D.groups[gid];
+    if(!g){
+      const admin=tag('admin');
+      if(!admin||admin!==r.pubkey||!ps.includes(ME)&&r.pubkey!==ME)return;
+      g=D.groups[gid]={name:(tag('gname')||'گروه').slice(0,40),members:[...new Set([...ps,r.pubkey])],admin};
+    }else{
+      if(!g.members.includes(r.pubkey))return;
+      if(r.pubkey===g.admin&&tag('gname'))g.name=tag('gname').slice(0,40);
+    }
+    conv='g:'+gid;
+  }else{
+    conv=r.pubkey===ME?ps[0]:r.pubkey;
+    if(!conv||conv===ME&&r.pubkey!==ME)return;
+    if(!D.contacts[conv])D.contacts[conv]=short(conv);
+  }
+  const m={id:r.id,from:r.pubkey,text:r.content.slice(0,4000),at:r.created_at};
+  if(addMsg(conv,m)){
+    if(r.pubkey!==ME&&!(view.name==='chat'&&view.conv===conv))D.unread[conv]=(D.unread[conv]||0)+1;
+    D.last=Math.max(D.last||0,wrap.created_at>now()?now():r.created_at);
+  }
+  save();draw(conv);
+}
+function sendText(conv,text){
+  const at=now();let tags,rcpt;
+  if(conv.startsWith('g:')){
+    const gid=conv.slice(2),g=D.groups[gid];
+    tags=[...g.members.map(p=>['p',p]),['g',gid],['gname',g.name],['admin',g.admin]];rcpt=g.members;
+  }else{tags=[['p',conv]];rcpt=[conv]}
+  const tpl={kind:14,created_at:at,tags,content:text};
+  const all=[...new Set([...rcpt,ME])];
+  let id=null;
+  for(const pk of all){
+    try{const w=nip59.wrapEvent(tpl,SK,pk);publish(w);if(pk===ME){D.seen[w.id]=1}}catch(e){toast('ارسال ناموفق بود')}
+  }
+  const rumor={...tpl,pubkey:ME};
+  try{id=NT.getEventHash?NT.getEventHash(rumor):null}catch(e){}
+  if(!id)id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()));
+  // نسخه‌ی خودی با شناسه‌ی واقعی بعداً از رله می‌رسد؛ برای جلوگیری از تکرار فقط همان را نگه می‌داریم
+  addMsg(conv,{id,from:ME,text,at,local:1});
+  save();draw(conv);
+}
+/* حذف نمونه‌ی محلیِ تکراری وقتی نسخه‌ی رله رسید */
+const _add=addMsg;
+addMsg=function(conv,m){
+  const a=D.msgs[conv]||(D.msgs[conv]=[]);
+  if(!m.local&&m.from===ME){const i=a.findIndex(x=>x.local&&x.text===m.text&&Math.abs(x.at-m.at)<3);if(i>=0)a.splice(i,1)}
+  return _add(conv,m);
+};
+
+/* ---------- UI ---------- */
+function status(){const s=$('#st');if(s)s.textContent=up()?('متصل به '+up()+' رله'):'در حال اتصال…'}
+function convs(){
+  const ids=new Set([...Object.keys(D.contacts),...Object.keys(D.groups).map(g=>'g:'+g)]);
+  return [...ids].map(id=>{const a=D.msgs[id]||[];return{id,last:a[a.length-1]}}).sort((x,y)=>(y.last?.at||0)-(x.last?.at||0));
+}
+const titleOf=c=>c.startsWith('g:')?(D.groups[c.slice(2)]||{}).name||'گروه':D.contacts[c]||short(c);
+function avatar(c,cls){const t=titleOf(c);return h('div',{class:'av',style:'background:'+colOf(c)},[...t.trim()][0]||'?')}
+function draw(conv){
+  if(view.name==='list')return showList();
+  if(view.name==='chat'&&view.conv===conv)return fillMsgs(true);
+}
+function showList(){
+  view={name:'list'};
+  const list=h('div',{id:'list'});
+  const cs=convs();
+  if(!cs.length)list.append(h('div',{class:'empty'},'هنوز گفتگویی ندارید.\nدکمه‌ی + را بزنید و دوستتان را اضافه کنید.'));
+  cs.forEach(({id,last})=>{
+    const u=D.unread[id]||0;
+    list.append(h('div',{class:'row',onclick:()=>openChat(id)},avatar(id),
+      h('div',{class:'b'},
+        h('div',{class:'l1'},h('div',{class:'n'},titleOf(id)),h('div',{class:'tm'},last?hm(last.at):'')),
+        h('div',{class:'l2'},h('div',{class:'p',dir:'auto'},last?((last.from===ME?'شما: ':'')+last.text):''),u?h('div',{class:'bd'},String(u)):null))));
+  });
+  $('#root').replaceChildren(
+    h('div',{class:'bar'},h('div',{class:'av',style:'background:var(--acc)'},'ABZ'),h('div',{class:'t'},h('b',{},'ChatABZ'),h('small',{id:'st'},'')),
+      h('button',{class:'ib',onclick:showMe,'aria-label':'حساب من'},'⚙')),
+    list,
+    h('button',{class:'fab',onclick:showNew,'aria-label':'جدید'},'+'));
+  $('#root').style.position='relative';status();
+}
+function openChat(conv){
+  view={name:'chat',conv};D.unread[conv]=0;save();
+  const g=conv.startsWith('g:')?D.groups[conv.slice(2)]:null;
+  const tx=h('textarea',{rows:'1',placeholder:'پیام بنویسید…',maxlength:'2000'});
+  tx.addEventListener('input',()=>{tx.style.height='44px';tx.style.height=Math.min(tx.scrollHeight,120)+'px'});
+  const f=h('form',{},tx,h('button',{class:'send',type:'submit','aria-label':'ارسال'},
+    (()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','currentColor');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z');s.append(p);return s})()));
+  f.addEventListener('submit',e=>{e.preventDefault();const v=tx.value.trim();if(!v)return;tx.value='';tx.style.height='44px';sendText(conv,v);tx.focus()});
+  $('#root').replaceChildren(
+    h('div',{class:'bar'},h('button',{class:'ib',onclick:showList,'aria-label':'بازگشت'},'›'),avatar(conv),
+      h('div',{class:'t',onclick:()=>showInfo(conv)},h('b',{},titleOf(conv)),h('small',{},g?(g.members.length+' عضو'):short(conv)))),
+    h('div',{id:'msgs'}),f);
+  fillMsgs(true);
+}
+function fillMsgs(stick){
+  const box=$('#msgs');if(!box)return;
+  const conv=view.conv,a=D.msgs[conv]||[];
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+  box.replaceChildren();let prev=null;const isG=conv.startsWith('g:');
+  if(!a.length)box.append(h('div',{class:'empty'},'پیامی نیست.'));
+  a.forEach(m=>{
+    const me=m.from===ME,first=prev!==m.from;
+    box.append(h('div',{class:'m '+(me?'me':'th')+(first?' first':'')},
+      isG&&!me&&first?h('div',{class:'who',style:'color:'+colOf(m.from)},nameOf(m.from)):null,
+      h('div',{class:'txt',dir:'auto'},m.text),h('div',{class:'tt'},hm(m.at))));
+    prev=m.from;
+  });
+  if(stick&&(near||true))box.scrollTop=box.scrollHeight;
+  D.unread[conv]=0;
+}
+function sheet(...c){
+  const s=h('div',{class:'sheet',onclick:e=>{if(e.target===s)s.remove()}},h('div',{},c));
+  document.body.append(s);return s;
+}
+function showNew(){
+  const s=sheet(h('h3',{},'جدید'),
+    h('button',{class:'btn',onclick:()=>{s.remove();showAdd()}},'افزودن دوست'),
+    h('button',{class:'btn g',onclick:()=>{s.remove();showGroup()}},'ساخت گروه'));
+}
+function showAdd(pre){
+  const k=h('input',{placeholder:'کد دوست (npub1…)',dir:'ltr',value:pre||''});
+  const n=h('input',{placeholder:'نام دلخواه'});
+  const s=sheet(h('h3',{},'افزودن دوست'),k,n,
+    h('button',{class:'btn',onclick:()=>{
+      const pk=parsePk(k.value);
+      if(!pk)return toast('کد درست نیست');
+      if(pk===ME)return toast('این کد خودتان است');
+      D.contacts[pk]=(n.value.trim()||short(pk)).slice(0,30);save();s.remove();openChat(pk);
+    }},'افزودن'));
+}
+function showGroup(){
+  const ids=Object.keys(D.contacts);
+  if(!ids.length)return toast('اول دوست اضافه کنید');
+  const n=h('input',{placeholder:'نام گروه'});
+  const boxes=ids.map(pk=>{const c=h('input',{type:'checkbox'});c.dataset.pk=pk;return c});
+  const s=sheet(h('h3',{},'ساخت گروه'),n,
+    ...ids.map((pk,i)=>h('label',{class:'ck'},boxes[i],D.contacts[pk])),
+    h('button',{class:'btn',onclick:()=>{
+      const mem=boxes.filter(b=>b.checked).map(b=>b.dataset.pk);
+      if(!n.value.trim())return toast('نام گروه را بنویسید');
+      if(!mem.length)return toast('حداقل یک عضو انتخاب کنید');
+      const gid=toHex(crypto.getRandomValues(new Uint8Array(8)));
+      D.groups[gid]={name:n.value.trim().slice(0,40),members:[ME,...mem],admin:ME};save();s.remove();
+      const conv='g:'+gid;openChat(conv);sendText(conv,'گروه «'+D.groups[gid].name+'» ساخته شد.');
+    }},'ساخت'));
+}
+function showInfo(conv){
+  if(conv.startsWith('g:')){
+    const g=D.groups[conv.slice(2)];
+    const s=sheet(h('h3',{},g.name),h('div',{class:'note'},'مدیر: '+nameOf(g.admin)),
+      ...g.members.map(p=>h('div',{},nameOf(p))),
+      h('button',{class:'btn g',onclick:()=>{if(confirm('گروه از این دستگاه پاک شود؟')){delete D.groups[conv.slice(2)];delete D.msgs[conv];save();s.remove();showList()}}},'خروج و پاک‌کردن'));
+  }else{
+    const n=h('input',{value:D.contacts[conv]||''});
+    const s=sheet(h('h3',{},'مخاطب'),n,h('div',{class:'kv'},npubOf(conv)),
+      h('button',{class:'btn',onclick:()=>{D.contacts[conv]=n.value.trim().slice(0,30)||short(conv);save();s.remove();openChat(conv)}},'ذخیره'),
+      h('button',{class:'btn r',onclick:()=>{if(confirm('این گفتگو پاک شود؟')){delete D.contacts[conv];delete D.msgs[conv];save();s.remove();showList()}}},'حذف'));
+  }
+}
+function showMe(){
+  const link=location.origin+location.pathname+'#add='+npubOf(ME);
+  const s=sheet(h('h3',{},'حساب من'),
+    h('div',{class:'note'},'کد شما. این را به دوستانتان بدهید:'),h('div',{class:'kv'},npubOf(ME)),
+    h('button',{class:'btn',onclick:()=>copy(link)},'کپی لینک دعوت'),
+    h('button',{class:'btn g',onclick:()=>copy(npubOf(ME))},'کپی فقط کد'),
+    h('button',{class:'btn g',onclick:()=>{
+      if(confirm('کلید خصوصی را فقط برای پشتیبان‌گیری بردارید و به کسی ندهید. ادامه؟'))copy(nip19.nsecEncode(SK))}},'کپی کلید پشتیبان'),
+    h('button',{class:'btn g',onclick:()=>{
+      const v=prompt('کلید پشتیبان (nsec1…) را وارد کنید. حساب فعلی جایگزین می‌شود.');
+      if(!v)return;
+      try{const d=nip19.decode(v.trim());if(d.type!=='nsec')throw 0;
+        localStorage.setItem('abz2',JSON.stringify({sk:toHex(d.data),contacts:{},groups:{},msgs:{},unread:{},seen:{},last:0,boot:now()}));location.reload()}
+      catch(e){toast('کلید درست نیست')}}},'بازیابی با کلید'));
+}
+
+showList();
+if(location.hash.startsWith('#add=')){const pk=location.hash.slice(5);history.replaceState(null,'',location.pathname);showAdd(pk)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const [u,w] of Object.entries(socks))if(w.readyState>1)connect(u)});
+</script>
+</body>
+</html>
